@@ -1,0 +1,31 @@
+pipeline {
+    agent any
+    
+    environment {
+        // Define the GitHub Repo URL
+        GIT_REPO = "https://github.com/your-org/netapp-ansible-playbooks.git"
+        CREDENTIALS_ID = "github-ssh-key" // Jenkins Credential ID for GitHub
+    }
+
+    stages {
+        stage('🚀 Pull Playbooks') {
+            steps {
+                cleanWs() // Start with a fresh workspace
+                git branch: 'main', 
+                    credentialsId: "${CREDENTIALS_ID}", 
+                    url: "${GIT_REPO}"
+            }
+        }
+
+        stage('🩺 Run Health Check') {
+            steps {
+                // Execute the Ansible playbook pulled from GitHub
+                ansiblePlaybook(
+                    playbook: 'netapp_health_check.yml',
+                    inventory: 'inventory/prod_clusters.ini',
+                    colorized: true
+                )
+            }
+        }
+    }
+}
